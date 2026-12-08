@@ -1,6 +1,5 @@
 import '../moneyhub-home.css';
 import { useEffect, useState, type FormEvent } from 'react';
-import { PlaidConnect } from '@/components/moneyhub/plaid-connect';
 import { createFileRoute } from '@tanstack/react-router';
 import { Plus, ShieldCheck, Sparkles, CreditCard, Trash2 } from 'lucide-react';
 import { AuthProvider } from '@/components/moneyhub/auth-context';
@@ -12,9 +11,9 @@ import { Button } from '@/components/ui/button';
 export const Route = createFileRoute('/')({
   head: () => ({
     meta: [
-      { title: 'MoneyHub — Your money, together' },
+      { title: 'MoneyHub â Your money, together' },
       { name: 'description', content: 'One private place to organize your Cash App, Venmo, PayPal, bank accounts, and transactions.' },
-      { property: 'og:title', content: 'MoneyHub — Your money, together' },
+      { property: 'og:title', content: 'MoneyHub â Your money, together' },
       { property: 'og:description', content: 'One private place for your finances.' },
       { property: 'og:type', content: 'website' },
     ],
@@ -79,8 +78,6 @@ function Dashboard() {
         </div>
       </section>
 
-      <PlaidConnect />
-
       <section className="content-section">
         <div className="section-head">
           <div><h2>My cards</h2><p>Add a card label and its last four digits to keep track of it.</p></div>
@@ -107,7 +104,7 @@ function Dashboard() {
             {cards.map(card => (
               <div key={card.id} className="panel p-4 flex items-center gap-3">
                 <div className="rounded-lg bg-muted p-3"><CreditCard /></div>
-                <div className="min-w-0 flex-1"><div className="font-semibold">{card.label}</div><p className="text-sm text-muted-foreground">{card.brand} •••• {card.last4}{card.expiry ? ' · Exp ' + card.expiry : ''}</p></div>
+                <div className="min-w-0 flex-1"><div className="font-semibold">{card.label}</div><p className="text-sm text-muted-foreground">{card.brand} â¢â¢â¢â¢ {card.last4}{card.expiry ? ' Â· Exp ' + card.expiry : ''}</p></div>
                 <Button type="button" variant="ghost" size="icon" aria-label={'Remove ' + card.label} onClick={() => saveCards(cards.filter(item => item.id !== card.id))}><Trash2 /></Button>
               </div>
             ))}
@@ -131,16 +128,6 @@ function Dashboard() {
               <div className="font-semibold">{service.name}</div>
               <p className="text-sm text-muted-foreground">{service.detail}</p>
               <p className="text-xs text-muted-foreground">{service.note}</p>
-              {service.id === "venmo" && (
-                <a
-                  className="mt-1 inline-flex min-h-9 items-center justify-center rounded-md border border-input bg-background px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
-                  href="https://account.venmo.com/sign-in"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Sign in on Venmo
-                </a>
-              )}
               <Button className="mt-auto" variant="outline" size="sm" onClick={() => addAccount(service.id)}>Add to MoneyHub</Button>
             </div>
           ))}
@@ -151,7 +138,7 @@ function Dashboard() {
       {error && <div className="panel p-4 text-sm text-destructive" role="alert">We couldn't load your financial workspace. Please refresh and try again.</div>}
 
       {loading ? (
-        <div className="panel p-8 text-center text-muted-foreground">Loading your MoneyHub…</div>
+        <div className="panel p-8 text-center text-muted-foreground">Loading your MoneyHubâ¦</div>
       ) : (
         <>
           <Stats accounts={accounts} transactions={transactions} />
@@ -176,7 +163,7 @@ function Dashboard() {
               <Button onClick={() => addAccount()}><Plus /> Add my first account</Button>
             </section>
           )}
-          <div className="privacy-note"><ShieldCheck /><span>Private by design · Balances are manually entered unless an authorized connection is added.</span></div>
+          <div className="privacy-note"><ShieldCheck /><span>Private by design Â· Balances are manually entered unless an authorized connection is added.</span></div>
         </>
       )}
     </div>

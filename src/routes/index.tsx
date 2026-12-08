@@ -11,9 +11,9 @@ import { Button } from '@/components/ui/button';
 export const Route = createFileRoute('/')({
   head: () => ({
     meta: [
-      { title: 'MoneyHub â Your money, together' },
+      { title: 'MoneyHub Ã¢ÂÂ Your money, together' },
       { name: 'description', content: 'One private place to organize your Cash App, Venmo, PayPal, bank accounts, and transactions.' },
-      { property: 'og:title', content: 'MoneyHub â Your money, together' },
+      { property: 'og:title', content: 'MoneyHub Ã¢ÂÂ Your money, together' },
       { property: 'og:description', content: 'One private place for your finances.' },
       { property: 'og:type', content: 'website' },
     ],
@@ -67,17 +67,27 @@ function Dashboard() {
               <div className="font-semibold">{service.name}</div>
               <p className="text-sm text-muted-foreground">{service.detail}</p>
               <p className="text-xs text-muted-foreground">{service.note}</p>
+              {(service.id === "cash_app" || service.id === "venmo") && (
+                <a
+                  className="mt-1 inline-flex min-h-9 items-center justify-center rounded-md border border-input bg-background px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
+                  href={service.id === "cash_app" ? "https://cash.app/login" : "https://account.venmo.com/sign-in"}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Sign in on {service.name}
+                </a>
+              )}
               <Button className="mt-auto" variant="outline" size="sm" onClick={() => addAccount(service.id)}>Add to MoneyHub</Button>
             </div>
           ))}
         </div>
-        <p className="text-xs text-muted-foreground mt-3">Never enter a bank or payment-service password into MoneyHub. Automatic connections must use each provider's official authorization flow.</p>
+        <p className="text-xs text-muted-foreground mt-3">Sign in only on the official Cash App or Venmo website. These links do not import balances or transactions; use Add to MoneyHub to track them manually. Never enter payment-service passwords into MoneyHub.</p>
       </section>
 
       {error && <div className="panel p-4 text-sm text-destructive" role="alert">We couldn't load your financial workspace. Please refresh and try again.</div>}
 
       {loading ? (
-        <div className="panel p-8 text-center text-muted-foreground">Loading your MoneyHubâ¦</div>
+        <div className="panel p-8 text-center text-muted-foreground">Loading your MoneyHubÃ¢ÂÂ¦</div>
       ) : (
         <>
           <Stats accounts={accounts} transactions={transactions} />
@@ -102,7 +112,7 @@ function Dashboard() {
               <Button onClick={() => addAccount()}><Plus /> Add my first account</Button>
             </section>
           )}
-          <div className="privacy-note"><ShieldCheck /><span>Private by design Â· Balances are manually entered unless an authorized connection is added.</span></div>
+          <div className="privacy-note"><ShieldCheck /><span>Private by design ÃÂ· Balances are manually entered unless an authorized connection is added.</span></div>
         </>
       )}
     </div>

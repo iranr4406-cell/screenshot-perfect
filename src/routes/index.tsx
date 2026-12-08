@@ -11,9 +11,9 @@ import { Button } from '@/components/ui/button';
 export const Route = createFileRoute('/')({
   head: () => ({
     meta: [
-      { title: 'MoneyHub ÃÂ¢ÃÂÃÂ Your money, together' },
+      { title: 'MoneyHub ÃÂÃÂ¢ÃÂÃÂÃÂÃÂ Your money, together' },
       { name: 'description', content: 'One private place to organize your Cash App, Venmo, PayPal, bank accounts, and transactions.' },
-      { property: 'og:title', content: 'MoneyHub ÃÂ¢ÃÂÃÂ Your money, together' },
+      { property: 'og:title', content: 'MoneyHub ÃÂÃÂ¢ÃÂÃÂÃÂÃÂ Your money, together' },
       { property: 'og:description', content: 'One private place for your finances.' },
       { property: 'og:type', content: 'website' },
     ],
@@ -38,6 +38,36 @@ type SavedCard = { id: string; label: string; brand: string; last4: string; expi
 function Dashboard() {
   const { accounts, transactions, loading, error, addAccount, addTransaction } = useWorkspace();
   const [cards, setCards] = useState<SavedCard[]>([]);
+  const [activeTab, setActiveTab] = useState<'overview' | 'connect'>('overview');
+  const connectProviders = [
+    { id: 'cash_app', name: 'Cash App', platform: 'cash_app' as const, keywords: ['cash app'] },
+    { id: 'venmo', name: 'Venmo', platform: 'venmo' as const, keywords: ['venmo'] },
+    { id: 'paypal', name: 'PayPal', platform: 'paypal' as const, keywords: ['paypal'] },
+    { id: 'chase', name: 'Chase', platform: 'bank' as const, keywords: ['chase'] },
+    { id: 'bank-of-america', name: 'Bank of America', platform: 'bank' as const, keywords: ['bank of america', 'bofa'] },
+    { id: 'wells-fargo', name: 'Wells Fargo', platform: 'bank' as const, keywords: ['wells fargo'] },
+    { id: 'capital-one', name: 'Capital One', platform: 'bank' as const, keywords: ['capital one'] },
+    { id: 'citi', name: 'Citi', platform: 'bank' as const, keywords: ['citi', 'citibank'] },
+    { id: 'us-bank', name: 'U.S. Bank', platform: 'bank' as const, keywords: ['u.s. bank', 'us bank'] },
+    { id: 'pnc', name: 'PNC', platform: 'bank' as const, keywords: ['pnc'] },
+    { id: 'td-bank', name: 'TD Bank', platform: 'bank' as const, keywords: ['td bank'] },
+    { id: 'truist', name: 'Truist', platform: 'bank' as const, keywords: ['truist'] },
+    { id: 'usaa', name: 'USAA', platform: 'bank' as const, keywords: ['usaa'] },
+    { id: 'navy-federal', name: 'Navy Federal', platform: 'bank' as const, keywords: ['navy federal'] },
+    { id: 'discover', name: 'Discover', platform: 'bank' as const, keywords: ['discover'] },
+    { id: 'american-express', name: 'American Express', platform: 'bank' as const, keywords: ['american express', 'amex'] },
+    { id: 'ally', name: 'Ally', platform: 'bank' as const, keywords: ['ally'] },
+    { id: 'sofi', name: 'SoFi', platform: 'bank' as const, keywords: ['sofi'] },
+    { id: 'chime', name: 'Chime', platform: 'bank' as const, keywords: ['chime'] },
+    { id: 'varo', name: 'Varo', platform: 'bank' as const, keywords: ['varo'] },
+    { id: 'zelle', name: 'Zelle', platform: 'other' as const, keywords: ['zelle'] },
+    { id: 'apple-cash', name: 'Apple Cash', platform: 'other' as const, keywords: ['apple cash'] },
+    { id: 'local-credit-union', name: 'Local credit union', platform: 'bank' as const, keywords: ['credit union'] },
+  ];
+  const availableProviders = connectProviders.filter(provider => !accounts.some(account => {
+    const details = `${account.name} ${account.institution ?? ''}`.toLowerCase();
+    return provider.keywords.some(keyword => details.includes(keyword));
+  }));
   const [cardLabel, setCardLabel] = useState('');
   const [cardBrand, setCardBrand] = useState('Visa');
   const [cardLast4, setCardLast4] = useState('');
@@ -104,7 +134,7 @@ function Dashboard() {
             {cards.map(card => (
               <div key={card.id} className="panel p-4 flex items-center gap-3">
                 <div className="rounded-lg bg-muted p-3"><CreditCard /></div>
-                <div className="min-w-0 flex-1"><div className="font-semibold">{card.label}</div><p className="text-sm text-muted-foreground">{card.brand} ÃÂ¢ÃÂÃÂ¢ÃÂ¢ÃÂÃÂ¢ÃÂ¢ÃÂÃÂ¢ÃÂ¢ÃÂÃÂ¢ {card.last4}{card.expiry ? ' ÃÂÃÂ· Exp ' + card.expiry : ''}</p></div>
+                <div className="min-w-0 flex-1"><div className="font-semibold">{card.label}</div><p className="text-sm text-muted-foreground">{card.brand} ÃÂÃÂ¢ÃÂÃÂÃÂÃÂ¢ÃÂÃÂ¢ÃÂÃÂÃÂÃÂ¢ÃÂÃÂ¢ÃÂÃÂÃÂÃÂ¢ÃÂÃÂ¢ÃÂÃÂÃÂÃÂ¢ {card.last4}{card.expiry ? ' ÃÂÃÂÃÂÃÂ· Exp ' + card.expiry : ''}</p></div>
                 <Button type="button" variant="ghost" size="icon" aria-label={'Remove ' + card.label} onClick={() => saveCards(cards.filter(item => item.id !== card.id))}><Trash2 /></Button>
               </div>
             ))}
@@ -114,10 +144,16 @@ function Dashboard() {
       </section>
 
 
+      <div className="flex flex-wrap gap-2 mb-5" role="tablist" aria-label="MoneyHub sections">
+        <Button type="button" variant={activeTab === 'overview' ? 'default' : 'outline'} role="tab" aria-selected={activeTab === 'overview'} onClick={() => setActiveTab('overview')}>Dashboard</Button>
+        <Button type="button" variant={activeTab === 'connect' ? 'default' : 'outline'} role="tab" aria-selected={activeTab === 'connect'} onClick={() => setActiveTab('connect')}><Plus /> Connect account</Button>
+      </div>
+      {activeTab === 'overview' ? (
+      <>
       {error && <div className="panel p-4 text-sm text-destructive" role="alert">We couldn't load your financial workspace. Please refresh and try again.</div>}
 
       {loading ? (
-        <div className="panel p-8 text-center text-muted-foreground">Loading your MoneyHubÃÂ¢ÃÂÃÂ¦</div>
+        <div className="panel p-8 text-center text-muted-foreground">Loading your MoneyHubÃÂÃÂ¢ÃÂÃÂÃÂÃÂ¦</div>
       ) : (
         <>
           <Stats accounts={accounts} transactions={transactions} />
@@ -142,8 +178,26 @@ function Dashboard() {
               <Button onClick={() => addAccount()}><Plus /> Add my first account</Button>
             </section>
           )}
-          <div className="privacy-note"><ShieldCheck /><span>Private by design ÃÂÃÂ· Balances are manually entered unless an authorized connection is added.</span></div>
+          <div className="privacy-note"><ShieldCheck /><span>Private by design · Balances are manually entered unless an authorized connection is added.</span></div>
         </>
+      </>
+      ) : (
+        <section className="content-section">
+          <div className="section-head"><div><h2>Connect an account</h2><p>Choose a service to add to your MoneyHub dashboard. Once you add one, it disappears from this list.</p></div></div>
+          {availableProviders.length ? (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {availableProviders.map(provider => (
+                <div key={provider.id} className="panel p-4 flex items-center gap-3">
+                  <div className="rounded-lg bg-muted p-3"><CreditCard /></div>
+                  <div className="min-w-0 flex-1"><div className="font-semibold">{provider.name}</div><p className="text-xs text-muted-foreground">Add account details</p></div>
+                  <Button type="button" size="sm" onClick={() => addAccount(provider.platform)}>Add</Button>
+                </div>
+              ))}
+            </div>
+          ) : <div className="panel p-6 text-center"><h3 className="font-semibold">All listed accounts added</h3><p className="text-sm text-muted-foreground mt-1">Your connected-account list is up to date.</p></div>}
+          <p className="mt-3 text-xs text-muted-foreground">This currently adds a manual account tracker, not a live sign-in to these services. Never enter your bank, Cash App, Venmo, or PayPal password here. For bank syncing, only supported institutions can connect through an authorized provider such as Plaid.</p>
+        </section>
+      )}
       )}
     </div>
   );

@@ -180,6 +180,7 @@ function Dashboard() {
           )}
           <div className="privacy-note"><ShieldCheck /><span>Private by design · Balances are manually entered unless an authorized connection is added.</span></div>
         </>
+      )}
       </>
       ) : (
         <section className="content-section">
@@ -190,7 +191,7 @@ function Dashboard() {
                 <div key={provider.id} className="panel p-4 flex items-center gap-3">
                   <div className="rounded-lg bg-muted p-3"><CreditCard /></div>
                   <div className="min-w-0 flex-1"><div className="font-semibold">{provider.name}</div><p className="text-xs text-muted-foreground">Add account details</p></div>
-                  <Button type="button" size="sm" onClick={() => addAccount(provider.platform)}>Add</Button>
+                  <Button type="button" size="sm" onClick={() => addAccount(provider.platform, provider.name)}>Add</Button>
                 </div>
               ))}
             </div>

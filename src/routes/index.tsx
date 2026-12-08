@@ -1,7 +1,8 @@
 import '../moneyhub-home.css';
+import { useEffect, useState, type FormEvent } from 'react';
 import { PlaidConnect } from '@/components/moneyhub/plaid-connect';
 import { createFileRoute } from '@tanstack/react-router';
-import { Plus, ShieldCheck, Sparkles } from 'lucide-react';
+import { Plus, ShieldCheck, Sparkles, CreditCard, Trash2 } from 'lucide-react';
 import { AuthProvider } from '@/components/moneyhub/auth-context';
 import { MoneyHubShell } from '@/components/moneyhub/shell';
 import { AccountCards, Stats, TransactionTable } from '@/components/moneyhub/financial-ui';
@@ -11,9 +12,9 @@ import { Button } from '@/components/ui/button';
 export const Route = createFileRoute('/')({
   head: () => ({
     meta: [
-      { title: 'MoneyHub Ã¢ÂÂ Your money, together' },
+      { title: 'MoneyHub ÃÂ¢ÃÂÃÂ Your money, together' },
       { name: 'description', content: 'One private place to organize your Cash App, Venmo, PayPal, bank accounts, and transactions.' },
-      { property: 'og:title', content: 'MoneyHub Ã¢ÂÂ Your money, together' },
+      { property: 'og:title', content: 'MoneyHub ÃÂ¢ÃÂÃÂ Your money, together' },
       { property: 'og:description', content: 'One private place for your finances.' },
       { property: 'og:type', content: 'website' },
     ],
@@ -33,8 +34,36 @@ function HomePage() {
   );
 }
 
+type SavedCard = { id: string; label: string; brand: string; last4: string; expiry: string };
+
 function Dashboard() {
   const { accounts, transactions, loading, error, addAccount, addTransaction } = useWorkspace();
+  const [cards, setCards] = useState<SavedCard[]>([]);
+  const [cardLabel, setCardLabel] = useState('');
+  const [cardBrand, setCardBrand] = useState('Visa');
+  const [cardLast4, setCardLast4] = useState('');
+  const [cardExpiry, setCardExpiry] = useState('');
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('moneyhub-card-list');
+      if (saved) setCards(JSON.parse(saved) as SavedCard[]);
+    } catch { setCards([]); }
+  }, []);
+
+  function saveCards(next: SavedCard[]) {
+    setCards(next);
+    try { localStorage.setItem('moneyhub-card-list', JSON.stringify(next)); } catch { /* storage unavailable */ }
+  }
+
+  function addCard(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!/^\d{4}$/.test(cardLast4)) return;
+    saveCards([...cards, { id: String(Date.now()), label: cardLabel.trim() || cardBrand + ' card', brand: cardBrand, last4: cardLast4, expiry: cardExpiry }]);
+    setCardLabel('');
+    setCardLast4('');
+    setCardExpiry('');
+  }
 
   return (
     <div className="page-content">
@@ -51,6 +80,41 @@ function Dashboard() {
       </section>
 
       <PlaidConnect />
+
+      <section className="content-section">
+        <div className="section-head">
+          <div><h2>My cards</h2><p>Add a card label and its last four digits to keep track of it.</p></div>
+        </div>
+        <form className="panel grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4" onSubmit={addCard}>
+          <label className="grid gap-1 text-sm">Card name
+            <input className="h-10 rounded-md border border-input bg-background px-3" value={cardLabel} onChange={e => setCardLabel(e.target.value)} placeholder="Everyday card" maxLength={40} />
+          </label>
+          <label className="grid gap-1 text-sm">Card network
+            <select className="h-10 rounded-md border border-input bg-background px-3" value={cardBrand} onChange={e => setCardBrand(e.target.value)}>
+              <option>Visa</option><option>Mastercard</option><option>American Express</option><option>Discover</option><option>Other</option>
+            </select>
+          </label>
+          <label className="grid gap-1 text-sm">Last 4 digits
+            <input className="h-10 rounded-md border border-input bg-background px-3" value={cardLast4} onChange={e => setCardLast4(e.target.value.replace(/\D/g, '').slice(0, 4))} inputMode="numeric" pattern="[0-9]{4}" maxLength={4} placeholder="1234" required />
+          </label>
+          <label className="grid gap-1 text-sm">Expiry (MM/YY)
+            <input className="h-10 rounded-md border border-input bg-background px-3" value={cardExpiry} onChange={e => setCardExpiry(e.target.value.slice(0, 5))} placeholder="MM/YY" maxLength={5} />
+          </label>
+          <div className="sm:col-span-2 lg:col-span-4"><Button type="submit"><Plus /> Add card</Button></div>
+        </form>
+        {cards.length > 0 ? (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 mt-3">
+            {cards.map(card => (
+              <div key={card.id} className="panel p-4 flex items-center gap-3">
+                <div className="rounded-lg bg-muted p-3"><CreditCard /></div>
+                <div className="min-w-0 flex-1"><div className="font-semibold">{card.label}</div><p className="text-sm text-muted-foreground">{card.brand} •••• {card.last4}{card.expiry ? ' · Exp ' + card.expiry : ''}</p></div>
+                <Button type="button" variant="ghost" size="icon" aria-label={'Remove ' + card.label} onClick={() => saveCards(cards.filter(item => item.id !== card.id))}><Trash2 /></Button>
+              </div>
+            ))}
+          </div>
+        ) : <p className="mt-3 text-sm text-muted-foreground">No cards added yet.</p>}
+        <p className="mt-2 text-xs text-muted-foreground">For safety, MoneyHub stores only the card label, network, last four digits, and optional expiry on this browser. Do not enter a full card number, PIN, or CVV. This is a tracker, not a payment-card connection.</p>
+      </section>
 
       <section className="content-section">
         <div className="section-head">
@@ -87,7 +151,7 @@ function Dashboard() {
       {error && <div className="panel p-4 text-sm text-destructive" role="alert">We couldn't load your financial workspace. Please refresh and try again.</div>}
 
       {loading ? (
-        <div className="panel p-8 text-center text-muted-foreground">Loading your MoneyHubÃ¢ÂÂ¦</div>
+        <div className="panel p-8 text-center text-muted-foreground">Loading your MoneyHubÃÂ¢ÃÂÃÂ¦</div>
       ) : (
         <>
           <Stats accounts={accounts} transactions={transactions} />
@@ -112,7 +176,7 @@ function Dashboard() {
               <Button onClick={() => addAccount()}><Plus /> Add my first account</Button>
             </section>
           )}
-          <div className="privacy-note"><ShieldCheck /><span>Private by design ÃÂ· Balances are manually entered unless an authorized connection is added.</span></div>
+          <div className="privacy-note"><ShieldCheck /><span>Private by design ÃÂÃÂ· Balances are manually entered unless an authorized connection is added.</span></div>
         </>
       )}
     </div>

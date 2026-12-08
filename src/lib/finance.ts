@@ -1,0 +1,18 @@
+import { z } from 'zod';
+import type { Database } from '@/integrations/supabase/types';
+export type Account = Database['public']['Tables']['accounts']['Row'];
+export type Transaction = Database['public']['Tables']['transactions']['Row'];
+export type Notification = Database['public']['Tables']['notifications']['Row'];
+export const platforms = [{id:'cash_app',name:'Cash App'}, {id:'venmo',name:'Venmo'}, {id:'paypal',name:'PayPal'}, {id:'bank',name:'Bank account'}, {id:'other',name:'Other account'}] as const;
+export const categories = ['Salary','Freelance','Transfers','Shopping','Food & dining','Transport','Housing','Entertainment','Health','Other'];
+export const money = (value: number, currency = 'USD') => new Intl.NumberFormat('en-US',{style:'currency',currency}).format(value);
+const cents = z.coerce.number().finite().min(-999999999999.99).max(999999999999.99).refine(n => Math.abs(n * 100 - Math.round(n * 100)) < 0.001,'Use no more than two decimal places');
+export const accountSchema = z.object({name:z.string().trim().min(1).max(80),platform:z.enum(['cash_app','venmo','paypal','bank','other']),balance:cents,institution:z.string().trim().max(80),notes:z.string().trim().max(500)});
+export const transactionSchema = z.object({account_id:z.uuid(),direction:z.enum(['income','expense']),amount:cents.refine(n => n > 0,'Amount must be greater than zero'),occurred_on:z.iso.date(),counterparty:z.string().trim().max(120),description:z.string().trim().max(300),category:z.string().trim().min(1).max(40)});
+export function totalBalance(accounts: Account[]) { return accounts.reduce((total, a) => total + Math.round(a.balance*100),0)/100; }
+export function totals(transactions: Transaction[]) { let income=0,expense=0; for(const t of transactions) { if(t.direction==='income') income+=Math.round(t.amount*100); else expense+=Math.round(t.amount*100); } return {income:income/100,expense:expense/100,net:(income-expense)/100}; }
+export function monthTransactions(transactions: Transaction[], month: string) { return transactions.filter(t=>t.occurred_on.startsWith(month)); }
+export function monthlySeries(transactions: Transaction[], count: number, now = new Date()) { return Array.from({length:count},(_,i)=>{const date=new Date(now.getFullYear(),now.getMonth()-count+1+i,1); const key=`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}`; return {key,label:date.toLocaleDateString('en-US',{month:'short'}),...totals(monthTransactions(transactions,key))};}); }
+export function spendingCategories(transactions:Transaction[]) { const map=new Map<string,number>(); for(const t of transactions) if(t.direction==='expense') map.set(t.category,(map.get(t.category)??0)+Math.round(t.amount*100)); return [...map.entries()].map(([name,value])=>({name,value:value/100})).sort((a,b)=>b.value-a.value); }
+export function csv(rows: (string | number)[][]) { return rows.map(row=>row.map(value=>{const text=String(value); const safe=/^[=+@\-\t\r]/.test(text)?`'${text}`:text; return `"${safe.replaceAll('"','""')}"`;}).join(',')).join('\r\n'); }
+export function exportTransactions(transactions:Transaction[],accounts:Account[],filename='moneyhub-transactions.csv') { const text=csv([['Date','Account','Direction','Amount','Currency','Sender / recipient','Category','Description','Source'],...transactions.map(t=>[t.occurred_on,accounts.find(a=>a.id===t.account_id)?.name??'Removed account',t.direction,t.amount,accounts.find(a=>a.id===t.account_id)?.currency??'USD',t.counterparty??'',t.category,t.description??'',t.source])]); const url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8;'})); const link=document.createElement('a'); link.href=url; link.download=filename; link.click(); URL.revokeObjectURL(url); }

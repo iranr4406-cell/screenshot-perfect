@@ -1,4 +1,5 @@
 import '../moneyhub-home.css';
+import { PlaidConnect } from '@/components/moneyhub/plaid-connect';
 import { createFileRoute } from '@tanstack/react-router';
 import { Plus, ShieldCheck, Sparkles } from 'lucide-react';
 import { AuthProvider } from '@/components/moneyhub/auth-context';
@@ -48,6 +49,8 @@ function Dashboard() {
           <Button onClick={() => addAccount()}><Plus /> Add account</Button>
         </div>
       </section>
+
+      <PlaidConnect />
 
       {error && <div className="panel p-4 text-sm text-destructive" role="alert">We couldn't load your financial workspace. Please refresh and try again.</div>}
 

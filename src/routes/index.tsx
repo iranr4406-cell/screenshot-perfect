@@ -1,5 +1,6 @@
+import '../moneyhub-home.css';
 import { createFileRoute } from '@tanstack/react-router';
-import { ArrowDownLeft, ArrowUpRight, Plus, ShieldCheck, Sparkles } from 'lucide-react';
+import { Plus, ShieldCheck, Sparkles } from 'lucide-react';
 import { AuthProvider } from '@/components/moneyhub/auth-context';
 import { MoneyHubShell, PageFooter } from '@/components/moneyhub/shell';
 import { AccountCards, Stats, TransactionTable } from '@/components/moneyhub/financial-ui';
@@ -43,68 +44,40 @@ function Dashboard() {
           <p>See your accounts and activity in one clear place.</p>
         </div>
         <div className="heading-actions">
-          <Button variant="outline" onClick={() => addTransaction()}>
-            <Plus /> Record transaction
-          </Button>
-          <Button onClick={() => addAccount()}>
-            <Plus /> Add account
-          </Button>
+          <Button variant="outline" onClick={() => addTransaction()}><Plus /> Record transaction</Button>
+          <Button onClick={() => addAccount()}><Plus /> Add account</Button>
         </div>
       </section>
 
-      {error && (
-        <div className="panel p-4 text-sm text-destructive" role="alert">
-          We couldn't load your financial workspace. Please refresh and try again.
-        </div>
-      )}
+      {error && <div className="panel p-4 text-sm text-destructive" role="alert">We couldn't load your financial workspace. Please refresh and try again.</div>}
 
       {loading ? (
         <div className="panel p-8 text-center text-muted-foreground">Loading your MoneyHub…</div>
       ) : (
         <>
           <Stats accounts={accounts} transactions={transactions} />
-
           <section className="content-section">
             <div className="section-head">
-              <div>
-                <h2>Your accounts</h2>
-                <p>Cash App, Venmo, PayPal, banks, and more.</p>
-              </div>
-              <Button variant="ghost" size="sm" onClick={() => addAccount()}>
-                <Plus /> Add account
-              </Button>
+              <div><h2>Your accounts</h2><p>Cash App, Venmo, PayPal, banks, and more.</p></div>
+              <Button variant="ghost" size="sm" onClick={() => addAccount()}><Plus /> Add account</Button>
             </div>
             <AccountCards preview />
           </section>
-
           <section className="content-section">
             <div className="section-head">
-              <div>
-                <h2>Recent activity</h2>
-                <p>Your latest recorded money in and money out.</p>
-              </div>
-              <Button variant="ghost" size="sm" onClick={() => addTransaction()}>
-                <Plus /> Add transaction
-              </Button>
+              <div><h2>Recent activity</h2><p>Your latest recorded money in and money out.</p></div>
+              <Button variant="ghost" size="sm" onClick={() => addTransaction()}><Plus /> Add transaction</Button>
             </div>
             <TransactionTable transactions={transactions.slice(0, 6)} compact />
           </section>
-
           {!accounts.length && (
             <section className="empty-start panel">
               <div className="empty-start-icon"><ShieldCheck /></div>
-              <div>
-                <h2>Start with your first account</h2>
-                <p>Add your current balance manually. MoneyHub won't ask for your payment-account password.</p>
-              </div>
+              <div><h2>Start with your first account</h2><p>Add your current balance manually. MoneyHub won't ask for your payment-account password.</p></div>
               <Button onClick={() => addAccount()}><Plus /> Add my first account</Button>
             </section>
           )}
-
-          <div className="privacy-note">
-            <ShieldCheck />
-            <span>Private by design · Balances are manually entered unless an authorized connection is added.</span>
-          </div>
+          <div className="privacy-note"><ShieldCheck /><span>Private by design · Balances are manually entered unless an authorized connection is added.</span></div>
         </>
       )}
       <PageFooter />

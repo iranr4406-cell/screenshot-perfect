@@ -2,7 +2,7 @@ import '../moneyhub-home.css';
 import { createFileRoute } from '@tanstack/react-router';
 import { Plus, ShieldCheck, Sparkles } from 'lucide-react';
 import { AuthProvider } from '@/components/moneyhub/auth-context';
-import { MoneyHubShell, PageFooter } from '@/components/moneyhub/shell';
+import { MoneyHubShell } from '@/components/moneyhub/shell';
 import { AccountCards, Stats, TransactionTable } from '@/components/moneyhub/financial-ui';
 import { WorkspaceProvider, useWorkspace } from '@/components/moneyhub/workspace-context';
 import { Button } from '@/components/ui/button';
@@ -80,7 +80,6 @@ function Dashboard() {
           <div className="privacy-note"><ShieldCheck /><span>Private by design · Balances are manually entered unless an authorized connection is added.</span></div>
         </>
       )}
-      <PageFooter />
     </div>
   );
 }

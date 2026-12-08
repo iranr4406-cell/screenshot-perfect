@@ -11,9 +11,9 @@ import { Button } from '@/components/ui/button';
 export const Route = createFileRoute('/')({
   head: () => ({
     meta: [
-      { title: 'MoneyHub ÃÂÃÂ¢ÃÂÃÂÃÂÃÂ Your money, together' },
+      { title: 'MoneyHub ÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ Your money, together' },
       { name: 'description', content: 'One private place to organize your Cash App, Venmo, PayPal, bank accounts, and transactions.' },
-      { property: 'og:title', content: 'MoneyHub ÃÂÃÂ¢ÃÂÃÂÃÂÃÂ Your money, together' },
+      { property: 'og:title', content: 'MoneyHub ÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ Your money, together' },
       { property: 'og:description', content: 'One private place for your finances.' },
       { property: 'og:type', content: 'website' },
     ],
@@ -134,7 +134,7 @@ function Dashboard() {
             {cards.map(card => (
               <div key={card.id} className="panel p-4 flex items-center gap-3">
                 <div className="rounded-lg bg-muted p-3"><CreditCard /></div>
-                <div className="min-w-0 flex-1"><div className="font-semibold">{card.label}</div><p className="text-sm text-muted-foreground">{card.brand} ÃÂÃÂ¢ÃÂÃÂÃÂÃÂ¢ÃÂÃÂ¢ÃÂÃÂÃÂÃÂ¢ÃÂÃÂ¢ÃÂÃÂÃÂÃÂ¢ÃÂÃÂ¢ÃÂÃÂÃÂÃÂ¢ {card.last4}{card.expiry ? ' ÃÂÃÂÃÂÃÂ· Exp ' + card.expiry : ''}</p></div>
+                <div className="min-w-0 flex-1"><div className="font-semibold">{card.label}</div><p className="text-sm text-muted-foreground">{card.brand} ÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ {card.last4}{card.expiry ? ' ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ· Exp ' + card.expiry : ''}</p></div>
                 <Button type="button" variant="ghost" size="icon" aria-label={'Remove ' + card.label} onClick={() => saveCards(cards.filter(item => item.id !== card.id))}><Trash2 /></Button>
               </div>
             ))}
@@ -153,7 +153,7 @@ function Dashboard() {
       {error && <div className="panel p-4 text-sm text-destructive" role="alert">We couldn't load your financial workspace. Please refresh and try again.</div>}
 
       {loading ? (
-        <div className="panel p-8 text-center text-muted-foreground">Loading your MoneyHubÃÂÃÂ¢ÃÂÃÂÃÂÃÂ¦</div>
+        <div className="panel p-8 text-center text-muted-foreground">Loading your MoneyHubÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¦</div>
       ) : (
         <>
           <Stats accounts={accounts} transactions={transactions} />
@@ -178,7 +178,7 @@ function Dashboard() {
               <Button onClick={() => addAccount()}><Plus /> Add my first account</Button>
             </section>
           )}
-          <div className="privacy-note"><ShieldCheck /><span>Private by design · Balances are manually entered unless an authorized connection is added.</span></div>
+          <div className="privacy-note"><ShieldCheck /><span>Private by design Â· Balances are manually entered unless an authorized connection is added.</span></div>
         </>
       )}
       </>
@@ -198,7 +198,6 @@ function Dashboard() {
           ) : <div className="panel p-6 text-center"><h3 className="font-semibold">All listed accounts added</h3><p className="text-sm text-muted-foreground mt-1">Your connected-account list is up to date.</p></div>}
           <p className="mt-3 text-xs text-muted-foreground">This currently adds a manual account tracker, not a live sign-in to these services. Never enter your bank, Cash App, Venmo, or PayPal password here. For bank syncing, only supported institutions can connect through an authorized provider such as Plaid.</p>
         </section>
-      )}
       )}
     </div>
   );
